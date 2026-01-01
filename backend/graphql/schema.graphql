@@ -1,0 +1,73 @@
+# Models type
+
+type Book {
+  id: ID!
+  title: String!
+  author: String!
+  description: String
+  image_url: String
+  link: String
+  featured: Boolean
+  category: Category! @belongsTo
+}
+
+type Category {
+  id: ID!
+  name: String!
+  books: [Book!] @hasMany
+}
+
+# Query type
+
+type Query {
+  books: [Book] @all
+  book(id: ID! @eq): Book @find
+  categories: [Category] @all
+  category(id: ID! @eq): Category @find
+  search(search: String): [Book]
+  featuredBooks(featured: Boolean! @eq): [Book] @all
+}
+
+
+# Mutations
+type Mutation {
+  # Category Mutation
+  createCategory(name: String! @rules(apply: ["required", "unique:categories,name"])): Category! @create
+  updateCategory(id: ID!, name: String! @rules(apply: ["required", "unique:categories,name"])): Category! @update
+  deleteCategory(id: ID! @whereKey): Category @delete
+
+  # Book Mutation
+  createBook(
+    title: String!
+    author: String!
+    image_url: String
+    description: String
+    link: String
+    featured: Boolean
+    category_id: ID!
+  ): Book @create
+
+  updateBook(
+    id: ID!,
+    title: String
+    author: String
+    image_url: String
+    description: String
+    link: String
+    featured: Boolean
+    category_id: ID
+  ): Book @update
+
+  deleteBook(id: ID! @whereKey): Book @delete
+}
+
+# Input types
+input CreateBookInput {
+  title: String!
+  author: String!
+  image_url: String
+  description: String
+  link: String
+  featured: Boolean
+  category: ID!
+}
